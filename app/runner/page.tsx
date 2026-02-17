@@ -1,5 +1,6 @@
 'use client';
 
+import { Suspense } from 'react';
 import { StepExecution } from '@/components/StepExecution';
 import { useWorkflow } from '@/context/WorkflowContext';
 import { executeWorkflow } from '@/lib/workflowEngine';
@@ -8,7 +9,7 @@ import { useSearchParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { Play, RotateCcw, Copy, Check, ChevronDown, ChevronUp } from 'lucide-react';
 
-export default function Runner() {
+function RunnerContent() {
   const searchParams = useSearchParams();
   const { workflows, addRun, refreshRuns } = useWorkflow();
 
@@ -265,5 +266,13 @@ export default function Runner() {
         )}
       </main>
     </div>
+  );
+}
+
+export default function Runner() {
+  return (
+    <Suspense fallback={<div className="min-h-screen bg-background flex items-center justify-center"><p className="text-muted-foreground">Loading...</p></div>}>
+      <RunnerContent />
+    </Suspense>
   );
 }

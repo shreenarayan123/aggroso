@@ -1,5 +1,6 @@
 'use client';
 
+import { Suspense } from 'react';
 import { StepCard } from '@/components/StepCard';
 import { useWorkflow } from '@/context/WorkflowContext';
 import { WorkflowStep, STEP_TYPES, StepType } from '@/types/workflow';
@@ -7,7 +8,7 @@ import { useSearchParams, useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { Plus, Save, ArrowRight } from 'lucide-react';
 
-export default function Builder() {
+function BuilderContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const { workflows, createWorkflow, updateWorkflow } = useWorkflow();
@@ -203,5 +204,13 @@ export default function Builder() {
         </div>
       </main>
     </div>
+  );
+}
+
+export default function Builder() {
+  return (
+    <Suspense fallback={<div className="min-h-screen bg-background flex items-center justify-center"><p className="text-muted-foreground">Loading...</p></div>}>
+      <BuilderContent />
+    </Suspense>
   );
 }
