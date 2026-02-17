@@ -1,5 +1,6 @@
 'use client';
 
+import { Suspense } from 'react';
 import { StepExecution } from '@/components/StepExecution';
 import { useWorkflow } from '@/context/WorkflowContext';
 import { useSearchParams } from 'next/navigation';
@@ -14,7 +15,7 @@ import {
 } from 'lucide-react';
 import { RunRecord } from '@/types/workflow';
 
-export default function History() {
+function HistoryContent() {
   const searchParams = useSearchParams();
   const { runHistory } = useWorkflow();
 
@@ -194,5 +195,13 @@ export default function History() {
         )}
       </main>
     </div>
+  );
+}
+
+export default function History() {
+  return (
+    <Suspense fallback={<div className="min-h-screen bg-background flex items-center justify-center"><p className="text-muted-foreground">Loading...</p></div>}>
+      <HistoryContent />
+    </Suspense>
   );
 }
