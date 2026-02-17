@@ -1,0 +1,59 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Workflow {
+  id          String         @id @default(cuid())
+  name        String
+  description String         @default("")
+  steps       WorkflowStep[]
+  runs        RunRecord[]
+  createdAt   DateTime       @default(now())
+  updatedAt   DateTime       @updatedAt
+}
+
+model WorkflowStep {
+  id          String   @id @default(cuid())
+  workflowId  String
+  workflow    Workflow  @relation(fields: [workflowId], references: [id], onDelete: Cascade)
+  type        String
+  name        String
+  description String   @default("")
+  order       Int
+}
+
+model RunRecord {
+  id           String          @id @default(cuid())
+  workflowId   String
+  workflow     Workflow         @relation(fields: [workflowId], references: [id], onDelete: Cascade)
+  workflowName String
+  input        String
+  output       String          @default("")
+  status       String          @default("running")
+  startTime    DateTime        @default(now())
+  endTime      DateTime?
+  duration     Int?
+  steps        StepExecution[]
+}
+
+model StepExecution {
+  id        String    @id @default(cuid())
+  runId     String
+  run       RunRecord @relation(fields: [runId], references: [id], onDelete: Cascade)
+  stepId    String
+  stepName  String
+  stepType  String
+  status    String    @default("pending")
+  input     String
+  output    String?
+  startTime DateTime?
+  endTime   DateTime?
+  duration  Int?
+  error     String?
+  order     Int
+}
